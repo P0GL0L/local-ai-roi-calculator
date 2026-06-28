@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A practical local AI hardware calculator for average consumers who want coding, text, image, or video output without buying a $10,000 machine.">
+  <meta property="og:title" content="Local AI ROI Calculator">
+  <meta property="og:description" content="Pick the output you want to create and see the local AI hardware lane that makes sense before you overspend.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://p0gl0l.github.io/local-ai-roi-calculator/">
+  <meta property="og:image" content="https://p0gl0l.github.io/local-ai-roi-calculator/social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Local AI ROI Calculator">
+  <meta name="twitter:description" content="What can an average consumer actually build with local AI before spending DGX or Mac Studio money?">
+  <meta name="twitter:image" content="https://p0gl0l.github.io/local-ai-roi-calculator/social-card.png">
+  <link rel="canonical" href="https://p0gl0l.github.io/local-ai-roi-calculator/">
+  <title>Local AI ROI Calculator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b0b;
+      --panel: rgba(16, 23, 22, 0.86);
+      --panel-2: rgba(245, 242, 232, 0.055);
+      --ink: #f6f1e5;
+      --muted: #bbc4bf;
+      --quiet: #7e8a86;
+      --line: rgba(246, 241, 229, 0.15);
+      --line-strong: rgba(246, 241, 229, 0.26);
+      --green: #4ee5a4;
+      --blue: #7bd7ff;
+      --yellow: #f5cb5c;
+      --red: #ff8a70;
+      --max: 1200px;
+      --radius: 8px;
+      --shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(78, 229, 164, 0.14), transparent 30rem),
+        radial-gradient(circle at 90% 5%, rgba(123, 215, 255, 0.11), transparent 32rem),
+        linear-gradient(135deg, #070b0b 0%, #101816 52%, #070b0b 100%);
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      content: "";
+      opacity: 0.27;
+      background-image:
+        linear-gradient(rgba(246, 241, 229, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(246, 241, 229, 0.06) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 84%);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .page {
+      width: min(100%, var(--max));
+      margin: 0 auto;
+      padding: 20px clamp(13px, 3vw, 34px) 42px;
+      overflow-x: clip;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 0 24px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: var(--muted);
+      background: rgba(246, 241, 229, 0.055);
+      white-space: nowrap;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 0.82fr) minmax(440px, 1.18fr);
+      gap: clamp(24px, 5vw, 58px);
+      align-items: start;
+      min-height: calc(100vh - 112px);
+    }
+
+    .story {
+      position: sticky;
+      top: 22px;
+      min-width: 0;
+      padding-top: clamp(8px, 2vw, 22px);
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 10.6ch;
+      font-size: clamp(3.3rem, 7.4vw, 6.5rem);
+      line-height: 0.86;
+      letter-spacing: 0;
+      overflow-wrap: break-word;
+    }
+
+    .dek {
+      max-width: 37rem;
+      margin: 26px 0 0;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 2vw, 1.32rem);
+    }
+
+    .truth {
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: 16px;
+      max-width: 40rem;
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .truth strong,
+    .label {
+      display: block;
+      color: var(--ink);
+      font-size: 0.76rem;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .button {
+      min-height: 42px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      color: var(--ink);
+      background: rgba(246, 241, 229, 0.075);
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+    }
+
+    .button:hover {
+      border-color: rgba(78, 229, 164, 0.68);
+      background: rgba(78, 229, 164, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid rgba(78, 229, 164, 0.55);
+      outline-offset: 3px;
+    }
+
+    .bench {
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      background:
+        linear-gradient(180deg, rgba(246, 241, 229, 0.09), rgba(246, 241, 229, 0.035)),
+        var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .bench::before {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      content: "";
+      opacity: 0.56;
+      background:
+        linear-gradient(90deg, transparent 0 49%, rgba(78, 229, 164, 0.15) 49.5% 50.5%, transparent 51%),
+        radial-gradient(circle at 67% 14%, rgba(78, 229, 164, 0.12), transparent 18rem);
+    }
+
+    .bench > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .screen-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-width: 0;
+      gap: 14px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.18);
+    }
+
+    .lights {
+      display: flex;
+      gap: 7px;
+    }
+
+    .lights span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--quiet);
+    }
+
+    .lights span:nth-child(1) {
+      background: var(--red);
+    }
+
+    .lights span:nth-child(2) {
+      background: var(--yellow);
+    }
+
+    .lights span:nth-child(3) {
+      background: var(--green);
+    }
+
+    .screen-head p {
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.77rem;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .controls {
+      display: grid;
+      min-width: 0;
+      gap: 22px;
+      padding: clamp(17px, 3vw, 30px);
+    }
+
+    .money-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: end;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      color: var(--quiet);
+      font-size: 0.85rem;
+    }
+
+    .budget-value {
+      font-variant-numeric: tabular-nums;
+      color: var(--green);
+      font-size: clamp(2.3rem, 7vw, 4.7rem);
+      font-weight: 950;
+      line-height: 0.9;
+      white-space: nowrap;
+    }
+
+    .range-wrap {
+      display: grid;
+      gap: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 36px;
+      margin: 0;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green) 0%, var(--yellow) 52%, var(--red) 100%);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green) 0%, var(--yellow) 52%, var(--red) 100%);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      width: 28px;
+      height: 28px;
+      margin-top: -10px;
+      border: 3px solid #07100d;
+      border-radius: 50%;
+      appearance: none;
+      background: var(--ink);
+      box-shadow: 0 0 0 5px rgba(78, 229, 164, 0.2);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #07100d;
+      border-radius: 50%;
+      background: var(--ink);
+      box-shadow: 0 0 0 5px rgba(78, 229, 164, 0.2);
+    }
+
+    .ticks {
+      display: flex;
+      justify-content: space-between;
+      color: var(--quiet);
+      font-size: 0.74rem;
+      font-weight: 900;
+    }
+
+    .select-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+      min-width: 0;
+    }
+
+    select {
+      width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      margin-top: 7px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      color: var(--ink);
+      background: #121b19;
+    }
+
+    .goal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .goal {
+      position: relative;
+      min-width: 0;
+      min-height: 84px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: rgba(246, 241, 229, 0.045);
+      cursor: pointer;
+    }
+
+    .goal input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .goal strong,
+    .goal span {
+      display: block;
+    }
+
+    .goal strong {
+      color: var(--ink);
+      font-size: 0.94rem;
+      line-height: 1.12;
+    }
+
+    .goal span {
+      margin-top: 6px;
+      color: var(--quiet);
+      font-size: 0.76rem;
+      line-height: 1.24;
+    }
+
+    .goal:has(input:checked) {
+      border-color: rgba(78, 229, 164, 0.76);
+      background: rgba(78, 229, 164, 0.12);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(230px, 0.72fr);
+      gap: 1px;
+      min-width: 0;
+      border-top: 1px solid var(--line);
+      background: var(--line);
+    }
+
+    .result,
+    .roi {
+      min-width: 0;
+      padding: clamp(18px, 3vw, 28px);
+      background: rgba(9, 15, 15, 0.82);
+    }
+
+    .answer {
+      margin: 6px 0 10px;
+      font-size: clamp(2rem, 5vw, 3.85rem);
+      font-weight: 950;
+      line-height: 0.98;
+      overflow-wrap: break-word;
+    }
+
+    .answer-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      overflow-wrap: anywhere;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 17px;
+    }
+
+    .badge {
+      display: inline-flex;
+      min-height: 30px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      color: var(--ink);
+      background: rgba(246, 241, 229, 0.06);
+      font-size: 0.77rem;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .roi {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+    }
+
+    .dial {
+      position: relative;
+      width: min(100%, 178px);
+      aspect-ratio: 1;
+      margin: 0 auto;
+      border-radius: 50%;
+      background:
+        conic-gradient(var(--dial-color, var(--green)) var(--dial), rgba(246, 241, 229, 0.08) 0),
+        radial-gradient(circle at center, #111917 0 57%, transparent 58%);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .dial::after {
+      position: absolute;
+      inset: 22%;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--ink);
+      background: #09100f;
+      content: attr(data-score);
+      font-size: clamp(1.8rem, 5vw, 2.45rem);
+      font-weight: 950;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .roi p {
+      margin: 0;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.91rem;
+    }
+
+    .build {
+      display: grid;
+      min-width: 0;
+      gap: 22px;
+      padding: clamp(18px, 3vw, 30px);
+      border-top: 1px solid var(--line);
+      background: rgba(246, 241, 229, 0.036);
+    }
+
+    .build-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .list li {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      gap: 10px;
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+
+    .list li::before {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      color: #07100d;
+      background: var(--green);
+      content: "✓";
+      font-size: 0.76rem;
+      font-weight: 950;
+      text-align: center;
+      line-height: 20px;
+    }
+
+    .warning li::before {
+      background: var(--yellow);
+      content: "!";
+    }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      margin-top: 28px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--line);
+    }
+
+    .lane {
+      padding: 18px;
+      background: rgba(9, 15, 15, 0.82);
+    }
+
+    .lane strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .lane p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.91rem;
+      overflow-wrap: anywhere;
+    }
+
+    .ladder {
+      margin-top: 28px;
+      padding-top: 26px;
+      border-top: 1px solid var(--line);
+    }
+
+    .ladder h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.7rem, 4vw, 2.65rem);
+      line-height: 1;
+    }
+
+    .tier-line {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--line);
+    }
+
+    .tier {
+      padding: 15px;
+      background: rgba(9, 15, 15, 0.84);
+    }
+
+    .tier.is-active {
+      background: rgba(78, 229, 164, 0.12);
+    }
+
+    .tier span {
+      display: block;
+      color: var(--green);
+      font-size: 0.74rem;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .tier strong {
+      display: block;
+      margin-top: 8px;
+      color: var(--ink);
+      font-size: 1rem;
+      line-height: 1.12;
+    }
+
+    .tier p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    .sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--quiet);
+      font-size: 0.78rem;
+    }
+
+    .sources a {
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(246, 241, 229, 0.3);
+    }
+
+    .sources a:hover {
+      color: var(--ink);
+      border-color: var(--green);
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 20;
+      max-width: min(340px, calc(100vw - 40px));
+      border: 1px solid rgba(78, 229, 164, 0.44);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      color: var(--ink);
+      background: rgba(7, 11, 11, 0.94);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      font-size: 0.9rem;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1020px) {
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: 0;
+      }
+
+      .story {
+        position: static;
+      }
+
+      h1 {
+        max-width: 13ch;
+      }
+
+      .tier-line {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 700px) {
+      .page {
+        padding: 14px 12px 32px;
+      }
+
+      .topbar {
+        padding-bottom: 18px;
+      }
+
+      .topbar .chip {
+        display: none;
+      }
+
+      h1 {
+        max-width: 100%;
+        font-size: clamp(2.7rem, 12.4vw, 3.65rem);
+        line-height: 0.92;
+      }
+
+      .dek {
+        margin-top: 18px;
+      }
+
+      .truth,
+      .money-row,
+      .select-grid,
+      .goal-grid,
+      .result-grid,
+      .build-grid,
+      .comparison,
+      .tier-line {
+        grid-template-columns: 1fr;
+      }
+
+      .bench {
+        border-radius: 12px;
+      }
+
+      .screen-head {
+        padding: 14px;
+      }
+
+      .controls,
+      .build {
+        padding: 16px;
+      }
+
+      .goal {
+        min-height: 0;
+      }
+
+      .budget-value {
+        font-size: clamp(2.4rem, 16vw, 4rem);
+      }
+
+      .answer {
+        font-size: clamp(2rem, 10vw, 3rem);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar" aria-label="Page header">
+      <span>Local AI ROI Calculator</span>
+      <span class="chip">Built for $30k-$70k earners</span>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div class="story">
+        <h1 id="page-title">Do not buy the flex machine first.</h1>
+        <p class="dek">Pick the output you want to create. This calculator shows the cheapest local AI lane that can plausibly make money or save time before you jump to a DGX Spark, Mac Studio, or $10,000 tower.</p>
+
+        <div class="truth">
+          <strong>Core idea</strong>
+          <span>If you make $30k-$70k a year, local AI hardware should buy an output: apps, writing systems, image assets, or video prototypes. If the output cannot create savings, clients, content, or product velocity, the hardware is just expensive entertainment.</span>
+        </div>
+
+        <div class="actions">
+          <button class="button" id="copy-result" type="button">Copy my result</button>
+          <button class="button" id="reset" type="button">Reset</button>
+        </div>
+      </div>
+
+      <article class="bench" aria-label="Interactive local AI ROI calculator">
+        <div class="screen-head">
+          <div class="lights" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p>Output-first hardware bench</p>
+        </div>
+
+        <div class="controls">
+          <div class="money-row">
+            <div>
+              <label class="label" for="budget">What can you spend?</label>
+              <p class="sub">Set the machine budget, including GPU, RAM, storage, PSU/case upgrades, and used-market risk.</p>
+            </div>
+            <output class="budget-value" id="budget-output" for="budget">$900</output>
+          </div>
+
+          <div class="range-wrap">
+            <input id="budget" type="range" min="0" max="10000" step="100" value="900" aria-describedby="budget-note">
+            <div class="ticks" aria-hidden="true"><span>$0</span><span>$1k</span><span>$2.5k</span><span>$5k</span><span>$10k</span></div>
+            <span class="sub" id="budget-note">The app treats prices as lanes because GPU prices move weekly.</span>
+          </div>
+
+          <div class="select-grid">
+            <label>
+              <span class="label">Annual income</span>
+              <select id="income">
+                <option value="30000">$30,000</option>
+                <option value="50000" selected>$50,000</option>
+                <option value="70000">$70,000</option>
+              </select>
+            </label>
+            <label>
+              <span class="label">ROI target</span>
+              <select id="roi-target">
+                <option value="learn">Learn without debt</option>
+                <option value="side" selected>Side hustle / clients</option>
+                <option value="creator">Creator output</option>
+                <option value="business">Existing revenue workflow</option>
+              </select>
+            </label>
+          </div>
+
+          <div>
+            <span class="label" id="goal-label">Output you want to create</span>
+            <div class="goal-grid" role="radiogroup" aria-labelledby="goal-label">
+              <label class="goal">
+                <input type="radio" name="goal" value="apps" checked>
+                <strong>Apps + code</strong>
+                <span>Build sites, tools, automations, app prototypes.</span>
+              </label>
+              <label class="goal">
+                <input type="radio" name="goal" value="text">
+                <strong>Text systems</strong>
+                <span>Writing, research, data extraction, private docs.</span>
+              </label>
+              <label class="goal">
+                <input type="radio" name="goal" value="image">
+                <strong>Images</strong>
+                <span>Ads, mockups, thumbnails, product visuals.</span>
+              </label>
+              <label class="goal">
+                <input type="radio" name="goal" value="video">
+                <strong>Video</strong>
+                <span>Short clips, storyboards, motion tests, b-roll.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <section class="result-grid" aria-live="polite">
+          <div class="result">
+            <span class="label">Your sane lane</span>
+            <h2 class="answer" id="lane-name">16GB value build</h2>
+            <p class="answer-sub" id="lane-summary">Target a 16GB NVIDIA GPU and 64GB system RAM before shopping luxury AI boxes.</p>
+            <div class="badge-row" id="badges"></div>
+          </div>
+          <aside class="roi" aria-label="ROI fit score">
+            <div class="dial" id="dial" data-score="78" style="--dial: 78%;"></div>
+            <p id="roi-copy">Good ROI fit if you will create weekly.</p>
+          </aside>
+        </section>
+
+        <section class="build">
+          <div class="build-grid">
+            <div>
+              <span class="label">What you can build</span>
+              <ul class="list" id="build-list"></ul>
+            </div>
+            <div>
+              <span class="label">Limits to respect</span>
+              <ul class="list warning" id="limits-list"></ul>
+            </div>
+          </div>
+        </section>
+      </article>
+    </section>
+
+    <section class="comparison" aria-label="Big machine comparison">
+      <div class="lane">
+        <strong>DGX Spark</strong>
+        <p>Useful if you specifically need a desktop CUDA box with 128GB unified memory and can justify roughly $4.7k from paid work. Not a first local AI purchase for most consumers.</p>
+      </div>
+      <div class="lane">
+        <strong>Mac Studio</strong>
+        <p>Strong creative workstation, especially if you already live in the Apple stack. For local AI ROI alone, the price-to-token-speed tradeoff is often weaker than a consumer NVIDIA build.</p>
+      </div>
+      <div class="lane">
+        <strong>$10k tower</strong>
+        <p>Only makes sense when revenue already exists. If you do not know which output gets paid, buy a smaller proof machine and rent cloud GPUs for rare heavy jobs.</p>
+      </div>
+    </section>
+
+    <section class="ladder" aria-labelledby="ladder-title">
+      <h2 id="ladder-title">Hardware ladder</h2>
+      <div class="tier-line" id="tier-line"></div>
+    </section>
+
+    <footer class="sources" aria-label="Source notes">
+      <span>Reference specs and model notes:</span>
+      <a href="https://www.nvidia.com/en-us/geforce/news/rtx-5060-desktop-family-laptop-5060-coming-soon/">RTX 5060 Ti MSRP</a>
+      <a href="https://www.nvidia.com/en-us/geforce/news/geforce-rtx-4060-4060ti/">RTX 4060 Ti 16GB MSRP</a>
+      <a href="https://marketplace.nvidia.com/en-us/enterprise/personal-ai-supercomputers/dgx-spark/">DGX Spark price</a>
+      <a href="https://www.apple.com/shop/buy-mac/mac-studio">Mac Studio</a>
+      <a href="https://huggingface.co/Qwen/Qwen3-14B-GGUF">Qwen3 14B</a>
+      <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct">Qwen2.5 Coder 32B</a>
+      <a href="https://github.com/Wan-Video/Wan2.1">Wan2.1 video</a>
+      <a href="https://huggingface.co/black-forest-labs/FLUX.1-schnell/discussions/89">FLUX VRAM discussion</a>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied.</div>
+
+  <script>
+    const ladders = [
+      {
+        id: "cloud",
+        min: 0,
+        max: 299,
+        name: "Do not buy yet",
+        gpu: "Cloud APIs + existing computer",
+        machine: "$0-$299",
+        vram: "0GB-8GB",
+        ram: "16GB+ system RAM",
+        models: "Hosted models, tiny local models",
+        badges: ["Validate demand", "No debt", "Best for learning"],
+        fit: 42
+      },
+      {
+        id: "entry",
+        min: 300,
+        max: 699,
+        name: "12GB entry build",
+        gpu: "Used RTX 3060 12GB or similar",
+        machine: "$300-$700",
+        vram: "12GB VRAM",
+        ram: "32GB system RAM",
+        models: "7B-8B LLMs, SDXL with patience",
+        badges: ["First real lane", "Private text", "Light image"],
+        fit: 64
+      },
+      {
+        id: "value",
+        min: 700,
+        max: 1399,
+        name: "16GB value build",
+        gpu: "RTX 5060 Ti 16GB / 4060 Ti 16GB",
+        machine: "$700-$1,400",
+        vram: "16GB VRAM",
+        ram: "64GB system RAM",
+        models: "Qwen3 14B, DeepSeek-Coder-V2 Lite, FLUX/SDXL workflows",
+        badges: ["Best consumer ROI", "Real app work", "Creator friendly"],
+        fit: 78
+      },
+      {
+        id: "power",
+        min: 1400,
+        max: 2999,
+        name: "24GB power build",
+        gpu: "Used RTX 3090 24GB or 24GB-class NVIDIA card",
+        machine: "$1,400-$3,000",
+        vram: "24GB VRAM",
+        ram: "64GB-128GB system RAM",
+        models: "Qwen2.5 Coder 32B Q4, larger image/video workflows",
+        badges: ["Serious local work", "30B-32B class", "Video prototypes"],
+        fit: 84
+      },
+      {
+        id: "pro",
+        min: 3000,
+        max: 10000,
+        name: "Revenue-first pro build",
+        gpu: "RTX 4090/5090, dual used 3090s, DGX Spark, or Mac Studio",
+        machine: "$3,000-$10,000",
+        vram: "24GB-128GB+ memory",
+        ram: "128GB+ system/unified RAM",
+        models: "Large quantized LLMs, heavy video, multi-model work",
+        badges: ["Only after demand", "High risk", "Rent cloud first"],
+        fit: 58
+      }
+    ];
+
+    const goalProfiles = {
+      apps: {
+        label: "Apps + code",
+        goodAt: {
+          cloud: [
+            "Learn to ship with hosted models before buying parts.",
+            "Build landing pages, small scripts, and app prototypes using cloud coding assistants.",
+            "Track whether anybody will pay for the tool before hardware spending."
+          ],
+          entry: [
+            "Run small local coding models for scripts, config edits, data cleanup, and explanations.",
+            "Build simple web tools while using cloud models for architecture and final review.",
+            "Use local AI for private repo Q&A when the context is narrow."
+          ],
+          value: [
+            "Build real app prototypes, components, automations, and client utilities with 14B-16B class local assistants.",
+            "Use models like Qwen3 14B or DeepSeek-Coder-V2 Lite for structured code help and repo-focused prompts.",
+            "Keep a cheap cloud frontier model for final judgment on harder multi-file decisions."
+          ],
+          power: [
+            "Run 30B-32B class coder models locally for better repo reasoning and larger prompts.",
+            "Build paid client sites, automations, internal dashboards, and local agent workflows.",
+            "Use 24GB VRAM as the point where local coding starts feeling like a daily workbench."
+          ],
+          pro: [
+            "Run multiple services, heavier agents, and large local models while also rendering or editing.",
+            "Justify the spend only if the machine supports existing paid software, content, or client delivery.",
+            "For rare 70B+ jobs, renting cloud GPUs can still beat owning an expensive idle machine."
+          ]
+        },
+        limits: [
+          "Local models still make mistakes. Tests, diffs, and human review are mandatory.",
+          "More VRAM helps context, but it does not replace product taste or customer demand.",
+          "If you cannot sell a small app with cloud help, a bigger local box will not fix the offer."
+        ]
+      },
+      text: {
+        label: "Text systems",
+        goodAt: {
+          cloud: [
+            "Validate writing, research, and extraction workflows with hosted models first.",
+            "Use local CPU or tiny models only for privacy experiments and learning.",
+            "Spend on storage, backups, and a repeatable content process before a GPU."
+          ],
+          entry: [
+            "Run 7B-8B models for private drafts, summarization, tagging, and structured extraction.",
+            "Batch-process notes, transcripts, PDFs, and research snippets without per-token anxiety.",
+            "Good first lane for students, operators, and privacy-sensitive writers."
+          ],
+          value: [
+            "Run stronger 14B class models for higher-quality editing, synthesis, and data cleanup.",
+            "Create local research assistants, searchable knowledge workflows, and document pipelines.",
+            "This is enough for most solo text-output businesses."
+          ],
+          power: [
+            "Run larger local models for longer research sessions, higher-quality planning, and heavier batch jobs.",
+            "Pair 24GB VRAM with 64GB-128GB RAM for comfortable local knowledge work.",
+            "Useful when private documents or repetitive volume make cloud-only work expensive."
+          ],
+          pro: [
+            "Worth considering only when text processing is already tied to revenue, compliance, or heavy daily throughput.",
+            "Large-memory boxes can run bigger quantized models, but slower memory can still bottleneck speed.",
+            "A strong cloud/local hybrid may be cheaper than owning a premium machine."
+          ]
+        },
+        limits: [
+          "Small models are good at format and extraction, weaker at deep judgment.",
+          "Very long context raises memory use fast.",
+          "Private local output still needs fact checks before publishing."
+        ]
+      },
+      image: {
+        label: "Images",
+        goodAt: {
+          cloud: [
+            "Use hosted image tools to test whether your thumbnails, ads, or product visuals get traction.",
+            "Learn prompting, composition, and editing before buying a GPU.",
+            "Buy hardware after you know which visual output repeats weekly."
+          ],
+          entry: [
+            "Run Stable Diffusion and SDXL-class workflows with patience and sensible settings.",
+            "Create thumbnails, mood boards, mockups, backgrounds, and simple ad variants.",
+            "A 12GB card is a budget creator lane, not a production render farm."
+          ],
+          value: [
+            "Run FLUX/SDXL workflows more comfortably, including some control, upscaling, and batch variation.",
+            "Create product mockups, creator thumbnails, social graphics, and ad tests locally.",
+            "This is the sweet spot for learning image production without luxury hardware."
+          ],
+          power: [
+            "Run heavier image pipelines, larger batches, higher resolution, and more control nodes.",
+            "Produce client-ready concept art, campaign variants, and product visuals faster.",
+            "24GB VRAM is the practical local creator tier before costs climb hard."
+          ],
+          pro: [
+            "Makes sense for daily paid creative production, multi-model pipelines, or heavy batch rendering.",
+            "If you only make occasional images, rent cloud GPUs or use hosted tools instead.",
+            "Spend above $3k only when output volume already exists."
+          ]
+        },
+        limits: [
+          "Image quality depends on workflow skill, not just GPU size.",
+          "FLUX and advanced workflows can run with optimizations, but speed and VRAM still matter.",
+          "Commercial use also needs license and rights checks."
+        ]
+      },
+      video: {
+        label: "Video",
+        goodAt: {
+          cloud: [
+            "Use cloud video generators while learning storytelling, editing, and shot design.",
+            "Local video is the easiest place to overspend before you have an audience.",
+            "Spend first on a repeatable content format."
+          ],
+          entry: [
+            "Run low-VRAM video experiments and short clips, but expect slow output and compromises.",
+            "Use local AI for storyboards, image-to-video tests, GIFs, and learning ComfyUI-style workflows.",
+            "Do not promise client video delivery on this tier."
+          ],
+          value: [
+            "Create short video prototypes, animated b-roll tests, and creator experiments with low-VRAM workflows.",
+            "Expect tradeoffs: shorter clips, lower resolution, longer waits, and more setup friction.",
+            "Good for learning and concepting, not high-volume production."
+          ],
+          power: [
+            "Run more practical video experiments, including Wan/Hunyuan-style workflows with offloading and quantization.",
+            "Use local video for storyboards, ads, motion tests, and rough creator assets.",
+            "For final production, cloud tools may still win on time and quality."
+          ],
+          pro: [
+            "Only justified if video output is already tied to revenue or a high-volume content operation.",
+            "A DGX/Mac Studio/large GPU box can help, but local video remains slow compared with specialized cloud services.",
+            "Treat local video as a production assist, not guaranteed six-figure creator magic."
+          ]
+        },
+        limits: [
+          "Video is the hardest local ROI category. It burns time even when it technically runs.",
+          "Short clips and prototypes are realistic; polished long-form generation is not the baseline consumer case.",
+          "Rent cloud GPUs for spikes before buying a premium machine."
+        ]
+      }
+    };
+
+    const incomeGuardrails = {
+      learn: 0.015,
+      side: 0.035,
+      creator: 0.045,
+      business: 0.07
+    };
+
+    const targetLabels = {
+      learn: "learning",
+      side: "side-hustle",
+      creator: "creator",
+      business: "existing revenue"
+    };
+
+    const budgetInput = document.getElementById("budget");
+    const incomeInput = document.getElementById("income");
+    const targetInput = document.getElementById("roi-target");
+    const budgetOutput = document.getElementById("budget-output");
+    const laneName = document.getElementById("lane-name");
+    const laneSummary = document.getElementById("lane-summary");
+    const badges = document.getElementById("badges");
+    const dial = document.getElementById("dial");
+    const roiCopy = document.getElementById("roi-copy");
+    const buildList = document.getElementById("build-list");
+    const limitsList = document.getElementById("limits-list");
+    const tierLine = document.getElementById("tier-line");
+    const toast = document.getElementById("toast");
+
+    function money(value) {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      }).format(value);
+    }
+
+    function currentGoal() {
+      return document.querySelector("input[name='goal']:checked").value;
+    }
+
+    function currentLadder(value) {
+      return ladders.find((tier) => value >= tier.min && value <= tier.max) || ladders[ladders.length - 1];
+    }
+
+    function riskScore(baseFit, spend, income, target) {
+      const guardrail = income * incomeGuardrails[target];
+      const pressure = guardrail > 0 ? spend / guardrail : 1;
+      let score = baseFit;
+      if (pressure > 1.15) score -= 12;
+      if (pressure > 1.75) score -= 18;
+      if (spend >= 3000 && target !== "business") score -= 16;
+      if (spend >= 5000 && target === "learn") score -= 20;
+      return Math.max(12, Math.min(96, Math.round(score)));
+    }
+
+    function scoreColor(score) {
+      if (score < 45) return "var(--red)";
+      if (score < 70) return "var(--yellow)";
+      return "var(--green)";
+    }
+
+    function scoreCopy(score, spend, income, target) {
+      const percent = ((spend / income) * 100).toFixed(1);
+      if (score < 45) return `${percent}% of income is too much for ${targetLabels[target]} unless revenue is already committed.`;
+      if (score < 70) return `${percent}% of income: workable only if you will use it weekly.`;
+      return `${percent}% of income: sane ROI lane if it produces output every week.`;
+    }
+
+    function summaryFor(tier, goal, spend) {
+      if (tier.id === "pro" && spend >= 4700) {
+        return "You are shopping DGX/Mac Studio territory. Only do this after paid demand is real.";
+      }
+      if (goal === "video" && tier.id !== "pro") {
+        return `${tier.gpu}. Good for video experiments, not a guaranteed production business.`;
+      }
+      return `${tier.gpu}. ${tier.vram}, ${tier.ram}. Runs ${tier.models}.`;
+    }
+
+    function renderTierLine(active) {
+      tierLine.innerHTML = ladders.map((tier) => `
+        <div class="tier ${tier.id === active.id ? "is-active" : ""}">
+          <span>${tier.machine}</span>
+          <strong>${tier.name}</strong>
+          <p>${tier.vram}. ${tier.models}.</p>
+        </div>
+      `).join("");
+    }
+
+    function render() {
+      const spend = Number(budgetInput.value);
+      const income = Number(incomeInput.value);
+      const target = targetInput.value;
+      const goal = currentGoal();
+      const tier = currentLadder(spend);
+      const profile = goalProfiles[goal];
+      const score = riskScore(tier.fit, spend, income, target);
+
+      budgetOutput.textContent = money(spend);
+      laneName.textContent = tier.name;
+      laneSummary.textContent = summaryFor(tier, goal, spend);
+      badges.innerHTML = [
+        ...tier.badges,
+        profile.label,
+        targetLabels[target]
+      ].map((badge) => `<span class="badge">${badge}</span>`).join("");
+      dial.dataset.score = score;
+      dial.style.setProperty("--dial", `${score}%`);
+      dial.style.setProperty("--dial-color", scoreColor(score));
+      roiCopy.textContent = scoreCopy(score, spend, income, target);
+      buildList.innerHTML = profile.goodAt[tier.id].map((item) => `<li>${item}</li>`).join("");
+      limitsList.innerHTML = profile.limits.map((item) => `<li>${item}</li>`).join("");
+      renderTierLine(tier);
+    }
+
+    async function copyResult() {
+      const spend = Number(budgetInput.value);
+      const income = Number(incomeInput.value);
+      const target = targetInput.value;
+      const goal = currentGoal();
+      const tier = currentLadder(spend);
+      const profile = goalProfiles[goal];
+      const score = riskScore(tier.fit, spend, income, target);
+      const text = `Local AI ROI check: I want ${profile.label.toLowerCase()} on a ${money(spend)} budget with ${money(income)} income. Sane lane: ${tier.name} (${tier.gpu}, ${tier.vram}, ${tier.ram}). ROI fit: ${score}/100. ${summaryFor(tier, goal, spend)}`;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Copied your result for posting.");
+      } catch {
+        showToast("Copy blocked by browser. Select the result text manually.");
+      }
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    budgetInput.addEventListener("input", render);
+    incomeInput.addEventListener("change", render);
+    targetInput.addEventListener("change", render);
+    document.querySelectorAll("input[name='goal']").forEach((input) => input.addEventListener("change", render));
+    document.getElementById("copy-result").addEventListener("click", copyResult);
+    document.getElementById("reset").addEventListener("click", () => {
+      budgetInput.value = 900;
+      incomeInput.value = 50000;
+      targetInput.value = "side";
+      document.querySelector("input[value='apps']").checked = true;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
